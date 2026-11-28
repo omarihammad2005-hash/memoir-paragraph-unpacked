@@ -16,7 +16,16 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run build
+      - run: |
+          mkdir -p pages_out
+          if [ -d "dist/public" ]; then cp -r dist/public/* pages_out/;
+          elif [ -d "dist/client" ]; then cp -r dist/client/* pages_out/;
+          else cp -r dist/* pages_out/; fi
+          if [ ! -f "pages_out/index.html" ]; then
+            HTML_FILE=$(find pages_out -name "index.html" | head -n 1)
+            if [ -n "$HTML_FILE" ]; then cp "$HTML_FILE" pages_out/index.html; fi
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./pages_out
       - uses: actions/deploy-pages@v4
